@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Feel & Match</title>
+  <title>Νιώσε & Ταίριαξε</title>
   <style>
     :root { --ink:#3d4565; --cream:#fffaf0; --yellow:#ffd66b; --blue:#77b7e8; --coral:#f78573; --green:#73c7a2; }
     * { box-sizing:border-box; }
@@ -48,14 +48,14 @@
 <body>
 <div class="app">
   <header>
-    <div class="brand"><div class="logo">🌈</div><span>Feel & Match</span></div>
-    <div class="progress-wrap"><div class="progress-label"><span>Adventure</span><span id="count">1 / 5</span></div><div class="progress-track"><div class="progress-fill" id="progress"></div></div></div>
+    <div class="brand"><div class="logo">🌈</div><span>Νιώσε & Ταίριαξε</span></div>
+    <div class="progress-wrap"><div class="progress-label"><span>Περιπέτεια</span><span id="count">1 / 5</span></div><div class="progress-track"><div class="progress-fill" id="progress"></div></div></div>
   </header>
   <main class="main">
     <section class="prompt">
-      <div class="eyebrow">Choose a feeling</div>
-      <h1 id="question">Who feels happy?</h1>
-      <p class="subtitle" id="subtitle">Look at the faces, then tap the matching card.</p>
+      <div class="eyebrow">Διάλεξε ένα συναίσθημα</div>
+      <h1 id="question">Ποιον κάνει χαρούμενος;</h1>
+      <p class="subtitle" id="subtitle">Κοίτα τα πρόσωπα και πάτησε την σωστή κάρτα.</p>
       <div class="hint"><div class="hint-icon" id="hintIcon">😊</div><div><strong id="hintTitle">Happy looks like this</strong><span id="hintText">A smile and bright eyes</span></div></div>
     </section>
     <section class="board" id="board" aria-label="Feeling choices"></section>
@@ -67,15 +67,15 @@
 </div>
 <script>
 const rounds=[
- {question:'Who feels happy?', hint:['😊','Happy looks like this','A smile and bright eyes'], answer:'Happy', choices:[['Happy','😊'],['Sad','😢'],['Angry','😠']]},
- {question:'Who feels sad?', hint:['😢','Sad looks like this','A downturned mouth'], answer:'Sad', choices:[['Excited','🤩'],['Sad','😢'],['Calm','😌']]},
- {question:'Who feels excited?', hint:['🤩','Excited looks like this','Wide eyes and a big smile'], answer:'Excited', choices:[['Excited','🤩'],['Worried','😟'],['Angry','😠']]},
- {question:'Who feels calm?', hint:['😌','Calm looks like this','A soft, relaxed face'], answer:'Calm', choices:[['Surprised','😮'],['Calm','😌'],['Happy','😊']]},
- {question:'Who feels angry?', hint:['😠','Angry looks like this','Eyebrows pulled down'], answer:'Angry', choices:[['Angry','😠'],['Sad','😢'],['Excited','🤩']]}
+ {question:'Ποιο πρόσωπο είναι χαρούμενο;', hint:['😊','Έτσι φαίνεται η χαρά','Με ένα χαμόγελο και λαμπερά μάτια'], answer:'Χαρούμενος', choices:[['Χαρούμενος','😊'],['Λυπημένος','😢'],['Θυμωμένος','😠']]},
+ {question:'Ποιο πρόσωπο είναι λυπημένο;', hint:['😢','Έτσι φαίνεται η λύπη','Με το στόμα στραμμένο κάτω'], answer:'Λυπημένος', choices:[['Συγκινημένος','🤩'],['Λυπημένος','😢'],['Ηρεμισμένος','😌']]},
+ {question:'Ποιο πρόσωπο είναι ενθουσιασμένο;', hint:['🤩','Έτσι φαίνεται ο ενθουσιασμός','Με μεγάλα μάτια και πλατύ χαμόγελο'], answer:'Ενθουσιασμένος', choices:[['Ενθουσιασμένος','🤩'],['Ανήσυχος','😟'],['Θυμωμένος','😠']]},
+ {question:'Ποιο πρόσωπο είναι ήρεμο;', hint:['😌','Έτσι φαίνεται η ηρεμία','Με χαλαρό και γλυκό ύφος'], answer:'Ηρεμισμένος', choices:[['Έκπληκτος','😮'],['Ηρεμισμένος','😌'],['Χαρούμενος','😊']]},
+ {question:'Ποιο πρόσωπο είναι θυμωμένο;', hint:['😠','Έτσι φαίνεται ο θυμός','Με τα φρύδια σκυμμένα κάτω'], answer:'Θυμωμένος', choices:[['Θυμωμένος','😠'],['Λυπημένος','😢'],['Ενθουσιασμένος','🤩']]}
 ];
 let round=0, score=0, locked=false;
 const board=document.querySelector('#board'), progress=document.querySelector('#progress'), count=document.querySelector('#count');
-function speak(text){ if(!('speechSynthesis' in window)) return; speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.rate=.82; u.pitch=1.08; speechSynthesis.speak(u); }
+function speak(text){ if(!('speechSynthesis' in window)) return; speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang='el-GR'; u.rate=.82; u.pitch=1.08; speechSynthesis.speak(u); }
 function renderStars(){ document.querySelector('#stars').innerHTML=Array.from({length:5},(_,i)=>`<div class="star ${i<score?'on':''}">★</div>`).join(''); }
 function render(){
  locked=false; const r=rounds[round];
@@ -86,10 +86,10 @@ function render(){
  setTimeout(()=>speak(r.question),350);
 }
 function choose(card){ if(locked)return; const r=rounds[round], correct=card.dataset.name===r.answer, fb=card.querySelector('.feedback');
- if(correct){ locked=true; score++; card.classList.add('correct'); fb.textContent='Yes! Great job!'; fb.classList.add('show'); speak(`Yes! ${r.answer}! Great job!`); renderStars(); progress.style.width=`${((round+1)/rounds.length)*100}%`; setTimeout(()=>{ if(round<rounds.length-1){round++;render();}else finish(); },1100); }
- else { card.classList.remove('wrong'); void card.offsetWidth; card.classList.add('wrong'); fb.textContent='Try again'; fb.classList.add('show'); speak('Try again'); setTimeout(()=>{fb.classList.remove('show');card.classList.remove('wrong')},900); }
+ if(correct){ locked=true; score++; card.classList.add('correct'); fb.textContent='Μπράβο! Σωστά!'; fb.classList.add('show'); speak(`Μπράβο! ${r.answer}! Πολύ σωστά!`); renderStars(); progress.style.width=`${((round+1)/rounds.length)*100}%`; setTimeout(()=>{ if(round<rounds.length-1){round++;render();}else finish(); },1100); }
+ else { card.classList.remove('wrong'); void card.offsetWidth; card.classList.add('wrong'); fb.textContent='Δοκίμασε ξανά'; fb.classList.add('show'); speak('Δοκίμασε ξανά'); setTimeout(()=>{fb.classList.remove('show');card.classList.remove('wrong')},900); }
 }
-function finish(){ board.innerHTML=`<div style="grid-column:1/-1;text-align:center;padding:30px"><div style="font-size:88px">🎉</div><h1 style="font-size:48px;margin:8px">You matched them all!</h1><p style="font-size:20px;color:#727894">Wonderful work!</p><button class="icon-btn" id="again" style="width:auto;padding:0 22px;border-radius:16px;font-size:18px;font-weight:900">Play again</button></div>`; document.querySelector('#question').textContent='Amazing work!'; document.querySelector('#subtitle').textContent='You noticed every feeling.'; count.textContent='5 / 5'; renderStars(); speak('Amazing work! You matched them all!'); document.querySelector('#again').addEventListener('click',()=>{round=0;score=0;document.querySelector('#subtitle').textContent='Look at the faces, then tap the matching card.';render();}); }
+function finish(){ board.innerHTML=`<div style="grid-column:1/-1;text-align:center;padding:30px"><div style="font-size:88px">🎉</div><h1 style="font-size:48px;margin:8px">Τα ταίριαξες όλα!</h1><p style="font-size:20px;color:#727894">Εξαιρετική δουλειά!</p><button class="icon-btn" id="again" style="width:auto;padding:0 22px;border-radius:16px;font-size:18px;font-weight:900">Παίξε ξανά</button></div>`; document.querySelector('#question').textContent='Καταπληκτική δουλειά!'; document.querySelector('#subtitle').textContent='Αναγνώρισες όλα τα συναισθήματα.'; count.textContent='5 / 5'; renderStars(); speak('Καταπληκτική δουλειά! Τα ταίριαξες όλα!'); document.querySelector('#again').addEventListener('click',()=>{round=0;score=0;document.querySelector('#subtitle').textContent='Κοίτα τα πρόσωπα και πάτησε την σωστή κάρτα.';render();}); }
 document.querySelector('#soundBtn').addEventListener('click',()=>speak(rounds[round].question));
 render();
 </script>

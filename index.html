@@ -53,12 +53,12 @@
   </header>
   <main class="main">
     <section class="prompt">
-      <div class="eyebrow">Διάλεξε ένα συναίσθημα</div>
-      <h1 id="question">Ποιον κάνει χαρούμενος;</h1>
-      <p class="subtitle" id="subtitle">Κοίτα τα πρόσωπα και πάτησε την σωστή κάρτα.</p>
-      <div class="hint"><div class="hint-icon" id="hintIcon">😊</div><div><strong id="hintTitle">Happy looks like this</strong><span id="hintText">A smile and bright eyes</span></div></div>
+      <div class="eyebrow">Διάλεξε την καθημερινότητα</div>
+      <h1 id="question">Ποια κάρτα σημαίνει νερό;</h1>
+      <p class="subtitle" id="subtitle">Κοίτα τις εικόνες και πάτησε την σωστή κάρτα.</p>
+      <div class="hint"><div class="hint-icon" id="hintIcon">💧</div><div><strong id="hintTitle">Νερό</strong><span id="hintText">Πίνουμε όταν διψάμε</span></div></div>
     </section>
-    <section class="board" id="board" aria-label="Feeling choices"></section>
+    <section class="board" id="board" aria-label="Κάρτες καθημερινότητας"></section>
   </main>
   <footer class="footer">
     <div class="stars" id="stars"></div>
@@ -67,11 +67,11 @@
 </div>
 <script>
 const rounds=[
- {question:'Ποιο πρόσωπο είναι χαρούμενο;', hint:['😊','Έτσι φαίνεται η χαρά','Με ένα χαμόγελο και λαμπερά μάτια'], answer:'Χαρούμενος', choices:[['Χαρούμενος','😊'],['Λυπημένος','😢'],['Θυμωμένος','😠']]},
- {question:'Ποιο πρόσωπο είναι λυπημένο;', hint:['😢','Έτσι φαίνεται η λύπη','Με το στόμα στραμμένο κάτω'], answer:'Λυπημένος', choices:[['Συγκινημένος','🤩'],['Λυπημένος','😢'],['Ηρεμισμένος','😌']]},
- {question:'Ποιο πρόσωπο είναι ενθουσιασμένο;', hint:['🤩','Έτσι φαίνεται ο ενθουσιασμός','Με μεγάλα μάτια και πλατύ χαμόγελο'], answer:'Ενθουσιασμένος', choices:[['Ενθουσιασμένος','🤩'],['Ανήσυχος','😟'],['Θυμωμένος','😠']]},
- {question:'Ποιο πρόσωπο είναι ήρεμο;', hint:['😌','Έτσι φαίνεται η ηρεμία','Με χαλαρό και γλυκό ύφος'], answer:'Ηρεμισμένος', choices:[['Έκπληκτος','😮'],['Ηρεμισμένος','😌'],['Χαρούμενος','😊']]},
- {question:'Ποιο πρόσωπο είναι θυμωμένο;', hint:['😠','Έτσι φαίνεται ο θυμός','Με τα φρύδια σκυμμένα κάτω'], answer:'Θυμωμένος', choices:[['Θυμωμένος','😠'],['Λυπημένος','😢'],['Ενθουσιασμένος','🤩']]}
+ {question:'Ποια κάρτα σημαίνει νερό;', hint:['💧','Νερό','Πίνουμε όταν διψάμε'], answer:'Νερό', choices:[['Νερό','💧'],['Φαγητό','🍎'],['Τουαλέτα','🚽']]},
+ {question:'Ποια κάρτα σημαίνει φαγητό;', hint:['🍎','Φαγητό','Τρώμε όταν πεινάμε'], answer:'Φαγητό', choices:[['Υπνος','🛏️'],['Παιχνίδι','🧸'],['Φαγητό','🍎']]},
+ {question:'Ποια κάρτα σημαίνει τουαλέτα;', hint:['🚽','Τουαλέτα','Όταν χρειάζεται να πάω'], answer:'Τουαλέτα', choices:[['Αποφοίτηση','🎓'],['Τουαλέτα','🚽'],['Νερό','💧']]},
+ {question:'Ποια κάρτα σημαίνει ύπνο;', hint:['🛏️','Ύπνος','Ώρα για ξεκούραση'], answer:'Ύπνος', choices:[['Υπνος','🛏️'],['Παιχνίδι','🧸'],['Φαγητό','🍎']]},
+ {question:'Ποια κάρτα σημαίνει παιχνίδι;', hint:['🧸','Παιχνίδι','Παίζω και διασκεδάζω'], answer:'Παιχνίδι', choices:[['Νερό','💧'],['Τουαλέτα','🚽'],['Παιχνίδι','🧸']]}
 ];
 let round=0, score=0, locked=false;
 const board=document.querySelector('#board'), progress=document.querySelector('#progress'), count=document.querySelector('#count');
@@ -89,7 +89,7 @@ function choose(card){ if(locked)return; const r=rounds[round], correct=card.dat
  if(correct){ locked=true; score++; card.classList.add('correct'); fb.textContent='Μπράβο! Σωστά!'; fb.classList.add('show'); speak(`Μπράβο! ${r.answer}! Πολύ σωστά!`); renderStars(); progress.style.width=`${((round+1)/rounds.length)*100}%`; setTimeout(()=>{ if(round<rounds.length-1){round++;render();}else finish(); },1100); }
  else { card.classList.remove('wrong'); void card.offsetWidth; card.classList.add('wrong'); fb.textContent='Δοκίμασε ξανά'; fb.classList.add('show'); speak('Δοκίμασε ξανά'); setTimeout(()=>{fb.classList.remove('show');card.classList.remove('wrong')},900); }
 }
-function finish(){ board.innerHTML=`<div style="grid-column:1/-1;text-align:center;padding:30px"><div style="font-size:88px">🎉</div><h1 style="font-size:48px;margin:8px">Τα ταίριαξες όλα!</h1><p style="font-size:20px;color:#727894">Εξαιρετική δουλειά!</p><button class="icon-btn" id="again" style="width:auto;padding:0 22px;border-radius:16px;font-size:18px;font-weight:900">Παίξε ξανά</button></div>`; document.querySelector('#question').textContent='Καταπληκτική δουλειά!'; document.querySelector('#subtitle').textContent='Αναγνώρισες όλα τα συναισθήματα.'; count.textContent='5 / 5'; renderStars(); speak('Καταπληκτική δουλειά! Τα ταίριαξες όλα!'); document.querySelector('#again').addEventListener('click',()=>{round=0;score=0;document.querySelector('#subtitle').textContent='Κοίτα τα πρόσωπα και πάτησε την σωστή κάρτα.';render();}); }
+function finish(){ board.innerHTML=`<div style="grid-column:1/-1;text-align:center;padding:30px"><div style="font-size:88px">🎉</div><h1 style="font-size:48px;margin:8px">Τα ταίριαξες όλα!</h1><p style="font-size:20px;color:#727894">Εξαιρετική δουλειά!</p><button class="icon-btn" id="again" style="width:auto;padding:0 22px;border-radius:16px;font-size:18px;font-weight:900">Παίξε ξανά</button></div>`; document.querySelector('#question').textContent='Καταπληκτική δουλειά!'; document.querySelector('#subtitle').textContent='Βρήκες όλες τις καθημερινές κάρτες.'; count.textContent='5 / 5'; renderStars(); speak('Καταπληκτική δουλειά! Τα ταίριαξες όλα!'); document.querySelector('#again').addEventListener('click',()=>{round=0;score=0;document.querySelector('#subtitle').textContent='Κοίτα τις εικόνες και πάτησε την σωστή κάρτα.';render();}); }
 document.querySelector('#soundBtn').addEventListener('click',()=>speak(rounds[round].question));
 render();
 </script>

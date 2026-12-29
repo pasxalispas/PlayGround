@@ -78,12 +78,30 @@ const categories={
 };
 let category=null,round=0,score=0,locked=false;
 const main=document.querySelector('#main'),progress=document.querySelector('#progress'),count=document.querySelector('#count'),modeName=document.querySelector('#modeName'),stars=document.querySelector('#stars');
+let audioContext;
+function playTone(type){
+  try{
+    audioContext ||= new (window.AudioContext||window.webkitAudioContext)();
+    const now=audioContext.currentTime;
+    const notes=type==='correct'?[523.25,659.25,783.99]:[220,174.61];
+    notes.forEach((frequency,index)=>{
+      const oscillator=audioContext.createOscillator();
+      const gain=audioContext.createGain();
+      oscillator.type=type==='correct'?'sine':'triangle';
+      oscillator.frequency.value=frequency;
+      gain.gain.setValueAtTime(type==='correct'?0.12:0.08,now+index*0.11);
+      gain.gain.exponentialRampToValueAtTime(0.001,now+index*0.11+(type==='correct'?0.22:0.18));
+      oscillator.connect(gain);gain.connect(audioContext.destination);
+      oscillator.start(now+index*0.11);oscillator.stop(now+index*0.11+(type==='correct'?0.23:0.19));
+    });
+  }catch(e){}
+}
 function speak(t){if(!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='el-GR';u.rate=.82;speechSynthesis.speak(u)}
 function renderMenu(){category=null;round=0;score=0;modeName.textContent='Επιλογή';count.textContent='—';progress.style.width='0';stars.innerHTML='';main.innerHTML=`<section class="menu"><h1>Τι θα θέλαμε να παίξουμε;</h1><div class="categories"></div></section>`;const grid=main.querySelector('.categories');for(const[name,c]of Object.entries(categories)){const b=document.createElement('button');b.className='category';b.innerHTML=`<div class="category-icon">${c.icon}</div><div class="category-name">${name}</div><div class="category-sub">${c.desc}</div>`;b.onclick=()=>start(name);grid.appendChild(b)}}
 function start(name){category=name;round=0;score=0;renderLevel()}
 function renderStars(){stars.innerHTML=Array.from({length:10},(_,i)=>`<div class="star ${i<score?'on':''}">★</div>`).join('')}
 function renderLevel(){locked=false;const l=categories[category].levels[round];modeName.textContent=category;count.textContent=`${round+1} / 10`;progress.style.width=`${(round/10)*100}%`;renderStars();main.innerHTML=`<section class="prompt"><div class="eyebrow">Επίπεδο ${round+1}</div><h1 id="question">${l.q}</h1><p class="subtitle">Κοίτα τις κάρτες και πάτησε τη σωστή.</p><div class="hint"><div class="hint-icon">${l.h[0]}</div><div><strong>${l.h[1]}</strong><span>${l.h[2]}</span></div></div></section><section class="board"></section>`;const board=main.querySelector('.board');board.innerHTML=l.c.map(x=>`<button class="card" data-name="${x[0]}" aria-label="${x[0]}"><div class="feedback"></div><div class="face">${x[1]}</div><div class="label">${x[0]}</div></button>`).join('');board.querySelectorAll('.card').forEach(b=>b.onclick=()=>choose(b));setTimeout(()=>speak(l.q),350)}
-function choose(card){if(locked)return;const l=categories[category].levels[round],fb=card.querySelector('.feedback');if(card.dataset.name===l.a){locked=true;score++;card.classList.add('correct');fb.textContent='Μπράβο! Σωστά!';fb.classList.add('show');speak(`Μπράβο! ${l.a}! Πολύ σωστά!`);renderStars();progress.style.width=`${((round+1)/10)*100}%`;setTimeout(()=>{round<9?(round++,renderLevel()):finish()},1100)}else{card.classList.remove('wrong');void card.offsetWidth;card.classList.add('wrong');fb.textContent='Δοκίμασε ξανά';fb.classList.add('show');speak('Δοκίμασε ξανά');setTimeout(()=>{fb.classList.remove('show');card.classList.remove('wrong')},900)}}
+function choose(card){if(locked)return;const l=categories[category].levels[round],fb=card.querySelector('.feedback');if(card.dataset.name===l.a){playTone('correct');locked=true;score++;card.classList.add('correct');fb.textContent='Μπράβο! Σωστά!';fb.classList.add('show');speak(`Μπράβο! ${l.a}! Πολύ σωστά!`);renderStars();progress.style.width=`${((round+1)/10)*100}%`;setTimeout(()=>{round<9?(round++,renderLevel()):finish()},1100)}else{playTone('wrong');card.classList.remove('wrong');void card.offsetWidth;card.classList.add('wrong');fb.textContent='Δοκίμασε ξανά';fb.classList.add('show');speak('Δοκίμασε ξανά');setTimeout(()=>{fb.classList.remove('show');card.classList.remove('wrong')},900)}}
 function finish(){progress.style.width='100';count.textContent='10 / 10';main.innerHTML=`<section class="menu" style="text-align:center"><div style="font-size:88px">🎉</div><h1>Τα ταίριαξες όλα!</h1><p class="subtitle">Τελείωσες την κατηγορία «${category}».</p><button class="icon-btn" id="again" style="width:150px;border-radius:16px">Παίξε ξανά</button> <button class="icon-btn" id="menu" style="width:150px;border-radius:16px">Κατηγορίες</button></section>`;speak('Καταπληκτική δουλειά! Τα ταίριαξες όλα!');document.querySelector('#again').onclick=()=>start(category);document.querySelector('#menu').onclick=renderMenu}
 document.querySelector('#soundBtn').onclick=()=>{if(category) speak(categories[category].levels[round].q);else speak('Επίλεξε μια κατηγορία')};renderMenu();
 </script></body></html>
